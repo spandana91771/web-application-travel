@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>MechNear App</title>
+</head>
+<body style="font-family: Arial; margin: 2rem;">
+  <h1>🚘 MechNear App</h1>
+
+  <h3>Available Mechanics</h3>
+  <ul id="mechanicList"></ul>
+
+  <h3>Request Help</h3>
+  <select id="serviceType">
+    <option value="tyre">Tyre</option>
+    <option value="battery">Battery</option>
+    <option value="engine">Engine</option>
+    <option value="towing">Towing</option>
+  </select>
+  <button onclick="requestHelp()">Request Help</button>
+
+  <div id="results" style="margin-top:20px;"></div>
+
+  <script>
+    const API = "http://localhost:4000";
+
+    // Fetch mechanics list
+    fetch(API + "/mechanics")
+      .then(res => res.json())
+      .then(data => {
+        const list = document.getElementById("mechanicList");
+        data.forEach(m => {
+          const li = document.createElement("li");
+          li.textContent = ${m.name} — ${m.phone} — Services: ${m.services.join(", ")};
+          list.appendChild(li);
+        });
+      });
+
+    // Request help function
+    async function requestHelp() {
+      const serviceType = document.getElementById("serviceType").value;
+      const res = await fetch(API + "/requests", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ serviceType })
+      });
+      const data = await res.json();
+      
+      const div = document.getElementById("results");
+      div.innerHTML = `<h4>Request #${data.request.id}</h4>
+                       <p>Nearby mechanics for ${data.request.serviceType}:</p>`;
+      if (data.nearby.length > 0) {
+        data.nearby.forEach(m => {
+          div.innerHTML += <p>${m.name} — ${m.phone}</p>;
+        });
+      } else {
+        div.innerHTML += <p>No mechanics found for this service</p>;
+      }
+    }
+  </script>
+</body>
+</html>
